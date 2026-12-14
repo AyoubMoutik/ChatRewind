@@ -1,16 +1,28 @@
-# WhatsApp report
+# ChatRewind
 
-Turns your WhatsApp history into a fun, private report: your top people and groups,
-sent vs received, your busiest days and hours, your top emojis, and a day-by-day
-calendar for everyone, which you can copy as an image to send. It shows every year in
-your backup, or only the years you pick, and it works on your phone too.
+Turn your WhatsApp history into a year in review. See who you text most,
+find your busiest hour, and save a friendship card to share.
 
-**Everything stays on your computer.** Nothing is uploaded anywhere, and the report
-contains counts, not your messages.
+**Try the demo** by downloading [demo.html](demo.html) and opening it in your
+browser. It uses fictional chats, so you can explore without a phone or backup.
 
-Works with **Android** WhatsApp (and WhatsApp Business). Not iPhone.
+![ChatRewind demo showing 279 messages sent and 171 received in 2025](docs/screenshots/overview.png)
 
-## The easy way: with Claude Code
+Choose **Play Wrapped** for a recap of your year, or open a contact and choose
+**Friendship card & download** to see your shared streak and reply times.
+
+<p align="center">
+  <img src="docs/screenshots/wrapped.png" width="34%" alt="Year in chats with 450 messages across 108 active days">
+  <img src="docs/screenshots/friendship.png" width="34%" alt="Friendship card with Amina showing 324 messages and a nine-day streak">
+</p>
+
+## Make your own report
+
+ChatRewind supports **WhatsApp and WhatsApp Business on Android**. It processes
+your backup locally and generates an offline HTML report. The report contains
+names and statistics, so review any images you share and keep the HTML private.
+
+### With Claude Code
 
 Open this folder in Claude Code, plug your phone in, and say:
 
@@ -19,7 +31,7 @@ Open this folder in Claude Code, plug your phone in, and say:
 Claude follows the steps in `CLAUDE.md` and tells you what to do on your phone. You'll
 type your 64-digit key yourself, in your own terminal, so Claude never sees it.
 
-## Doing it yourself
+## Manual setup
 
 ### 1. Install what you need
 - **Python 3.9+**: <https://www.python.org/downloads/>
@@ -77,7 +89,7 @@ calendar picture to WhatsApp.
 
 ## Exploring Wrapped
 
-Open [demo.html](demo.html) for a fully local example with fictional chats. Choose
+Choose
 **Play Wrapped**, swipe or use the arrow keys, then choose **Save PNG** for a
 1080 × 1920 image. Open a person for a friendship card, or a group for its
 monthly activity, leading posters, conversation starters and sticker counts.
