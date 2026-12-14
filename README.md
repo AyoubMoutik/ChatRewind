@@ -1,9 +1,16 @@
+<img src="docs/logo.svg" alt="" width="88">
+
 # ChatRewind
+
+[![Tests](https://github.com/AyoubMoutik/ChatRewind/actions/workflows/tests.yml/badge.svg)](https://github.com/AyoubMoutik/ChatRewind/actions/workflows/tests.yml)
+[![MIT](https://img.shields.io/badge/license-MIT-159e65)](LICENSE)
+![Android](https://img.shields.io/badge/Android-WhatsApp-141521)
+![Python](https://img.shields.io/badge/Python-3.9%2B-3776ab)
 
 Turn your WhatsApp history into a year in review. See who you text most,
 find your busiest hour, and save a friendship card to share.
 
-**Try the demo** by downloading [demo.html](demo.html) and opening it in your
+**[Try the live demo](https://ayoubmoutik.github.io/ChatRewind/)** or download [demo.html](demo.html) and open it in your
 browser. It uses fictional chats, so you can explore without a phone or backup.
 
 ![ChatRewind demo showing 279 messages sent and 171 received in 2025](docs/screenshots/overview.png)
@@ -46,7 +53,7 @@ Prefer to work without an assistant? Follow the [manual setup](#manual-setup).
 
 ### 1. Install what you need
 - **Python 3.9+**: <https://www.python.org/downloads/>
-- **The decryption tool**: `pip install wa-crypt-tools`
+- **The decryption tool**: `python -m pip install -r requirements.txt`
 - **adb** (to talk to your phone): download *SDK Platform-Tools* from
   <https://developer.android.com/tools/releases/platform-tools> and unzip it into this
   folder, so you have `platform-tools/adb` (or `adb.exe` on Windows).
@@ -100,8 +107,7 @@ calendar picture to WhatsApp.
 
 ## Exploring Wrapped
 
-Choose
-**Play Wrapped**, swipe or use the arrow keys, then choose **Save PNG** for a
+Choose **Play Wrapped**, swipe or use the arrow keys, then choose **Save PNG** for a
 1080 × 1920 image. Open a person for a friendship card, or a group for its
 monthly activity, leading posters, conversation starters and sticker counts.
 Use **Explore all chats** to find someone outside the top ten.
@@ -133,3 +139,11 @@ direct chats, group statistics and some member names. Keep it private.
   and a fixed 03:00–06:00 window for suhoor.
 - Keep insights.py and wrapped.js alongside report.py, backup.py and template.html.
   The generated HTML runs offline. Run `python3 -m unittest` for synthetic tests.
+
+## Project information
+
+See the [contributing guide](CONTRIBUTING.md), [security policy](SECURITY.md)
+and [MIT license](LICENSE).
+
+ChatRewind is an independent project. WhatsApp and Meta do not sponsor,
+endorse or maintain it.

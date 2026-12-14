@@ -29,7 +29,7 @@ walk them through the whole thing in short, friendly steps, running available lo
 
 ### 1. Tools
 - Python 3.9+ (`python3 --version`, or `python --version` on Windows).
-- The decryption tool: `python3 -m pip install wa-crypt-tools`. If pip refuses
+- The decryption tool: `python3 -m pip install -r requirements.txt`. If pip refuses
   ("externally managed environment"), make a virtual environment in this folder
   (`python3 -m venv .venv`) and use `.venv/bin/python` (Windows: `.venv\Scripts\python`)
   for every command after this.

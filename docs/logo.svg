@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="ChatRewind">
+  <rect width="128" height="128" rx="31" fill="#141521"/>
+  <path fill="#66e5aa" d="M47 23h34a30 30 0 0 1 30 30v11a30 30 0 0 1-30 30H58l-25 17 3-19a30 30 0 0 1-19-28V53a30 30 0 0 1 30-30Z"/>
+  <path fill="#141521" d="M60 40 32 59l28 19zm31 0L63 59l28 19z"/>
+  <circle cx="103" cy="26" r="11" fill="#ff845a" stroke="#141521" stroke-width="5"/>
+</svg>

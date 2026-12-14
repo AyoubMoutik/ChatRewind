@@ -3,3 +3,20 @@ report.html
 platform-tools/
 .venv/
 __pycache__/
+
+# Personal exports and local configuration
+contacts*.json
+*.db
+*.db-*
+*.db.part
+*.sqlite*
+*.crypt*
+*.vcf
+*.zip
+backup/
+exports/
+*report*.html
+.env
+.env.*
+*.key
+*.pem

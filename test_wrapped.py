@@ -1,4 +1,5 @@
 """Synthetic database and report checks. No phone or local history required."""
+from contextlib import closing
 import datetime as dt
 import sqlite3
 import sys
@@ -73,7 +74,7 @@ class WrappedTest(unittest.TestCase):
         self.assertEqual(d['groups'][0]['quiet'],['Zara'])
 
     def test_optional_tables(self):
-        with sqlite3.connect(backup.DB) as db:
+        with closing(sqlite3.connect(backup.DB)) as db, db:
             db.executescript('drop table message_media; drop table group_participant_user;')
         d=report.analyse(backup.chats([2025]),[2025],backup.first_years())
         self.assertFalse(d['insights']['known'])
