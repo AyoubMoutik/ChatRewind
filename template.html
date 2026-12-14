@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhatsApp Report</title>
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#1c1b19;--mute:#6f6a61;--line:#e6e1d6;--green:#1a9e55;--sent:#1a9e55;--recv:#b9e4c9;--no:#f3c7c4;--accent:#ff6b2c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif;padding:48px 20px 80px}
+main{max-width:920px;margin:auto}
+header{margin-bottom:40px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.05;letter-spacing:-.03em;margin:8px 0 12px}
+.lede{font-size:19px;color:var(--mute);max-width:640px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;margin-top:22px}
+h2{font-size:22px;letter-spacing:-.01em;display:flex;gap:10px;align-items:baseline}
+h2 small{font-size:13px;color:var(--mute);font-weight:600}
+.quip{color:var(--mute);margin:4px 0 20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.tile{background:var(--bg);border-radius:14px;padding:16px}
+.tile b{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td.rank{font-weight:800;color:var(--mute);width:28px}
+td.who{font-weight:700;white-space:normal;width:34%}
+.split{display:flex;height:8px;border-radius:9px;overflow:hidden;margin-top:6px;background:var(--line)}
+.split i{background:var(--sent)}.split i+i{background:var(--recv)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.callout{display:flex;gap:18px;align-items:center;background:#fff4ec;border-radius:14px;padding:18px;margin-bottom:22px}
+.callout b{font-size:42px;letter-spacing:-.04em;color:var(--accent);line-height:1}
+.bars{display:flex;align-items:flex-end;gap:4px;height:130px}
+.bars div{flex:1;background:var(--recv);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.bars div.top{background:var(--green)}
+.axis{display:flex;gap:4px;font-size:11px;color:var(--mute);margin-top:6px}
+.axis span{flex:1;text-align:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;margin-top:26px}
+h3{font-size:15px;margin-bottom:10px}
+.emojis{display:flex;gap:12px;flex-wrap:wrap}
+.emojis div{background:var(--bg);border-radius:14px;padding:12px 6px;text-align:center;width:84px;font-size:34px;line-height:1.2}
+.emojis div:first-child{background:#fff1b8}
+.emojis small{display:block;font-size:13px;font-weight:700;color:var(--mute)}
+.cal{margin-top:22px}
+.cal h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cal h3 small{font-weight:500;color:var(--mute)}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;max-width:100%}
+.heat i{aspect-ratio:1;border-radius:2px;background:transparent}
+.heat .n{background:var(--no)}
+.heat .l1{background:#cdebd8}.heat .l2{background:#8fd3a9}.heat .l3{background:#45b475}.heat .l4{background:#147a41}
+.months{display:grid;grid-template-columns:repeat(12,1fr);font-size:11px;color:var(--mute);margin-bottom:4px}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.fact{background:var(--bg);border-radius:14px;padding:16px}
+.fact b{font-size:24px;display:block;letter-spacing:-.02em}
+nav{position:sticky;top:12px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:920px;margin:0 auto 32px;padding:6px;background:#fffc;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:99px;width:fit-content}
+nav a{padding:7px 16px;border-radius:99px;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+nav a.on{background:var(--ink);color:#fff}
+tr.click,div.click{cursor:pointer}tr.click:hover td{background:#f9f6ef}div.click:hover h3{color:var(--green)}
+td.who .tap{font-size:12px;color:var(--mute);font-weight:500;margin-left:6px;opacity:0}tr.click:hover .tap{opacity:1}
+dialog{width:min(920px,94vw);max-height:90vh;margin:auto;border:0;border-radius:20px;padding:32px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#1c1b1999}
+dialog .x{position:sticky;top:0;float:right;border:0;background:var(--bg);border-radius:99px;width:36px;height:36px;font-size:16px;cursor:pointer}
+dialog .tiles{margin-bottom:8px}
+.months12{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:10px}
+.mon h4{font-size:14px;margin-bottom:6px;display:flex;justify-content:space-between;gap:6px}
+.mon h4 small{font-weight:500;color:var(--mute);font-size:12px}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.mgrid b{font-size:10px;color:var(--mute);font-weight:600}
+.mgrid i{font-style:normal;font-size:12px;font-weight:700;line-height:1.1;padding:4px 0 3px;border-radius:6px;font-variant-numeric:tabular-nums}
+.mgrid i small{display:block;font-size:9px;font-weight:600;opacity:.75}
+.mgrid .na{color:#c9c3b6;font-weight:500}
+.mgrid .n{background:var(--no);color:#8a3b36}
+.mgrid .l1{background:#cdebd8}.mgrid .l2{background:#8fd3a9}.mgrid .l3{background:#45b475;color:#fff}.mgrid .l4{background:#147a41;color:#fff}
+.shares{display:flex;gap:8px;margin:2px 0 4px}
+.share{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 14px;font:600 13px inherit;font-family:inherit;cursor:pointer;color:var(--ink)}
+.share:hover{border-color:var(--green);color:var(--green)}
+footer{color:var(--mute);font-size:13px;margin-top:28px}
+.cal h3.yr{font-size:22px}
+.dlg-title{font-size:36px;line-height:1.1;margin:6px 0 8px;letter-spacing:-.02em}
+.mgrid i[title]{cursor:pointer}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:620px){
+  body{padding:12px 10px 60px;font-size:15px}
+  header{margin-bottom:24px}
+  h1{font-size:30px}
+  .lede{font-size:16px}
+  section{padding:18px 14px;border-radius:14px;margin-top:14px}
+  h2{font-size:19px;flex-wrap:wrap}
+  .hide-sm{display:none}
+  .facts{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr 1fr;gap:8px}
+  .tile{padding:12px}.tile b{font-size:22px}
+  th,td{padding:8px 4px}
+  td{white-space:normal}
+  td.who{width:auto;font-size:14px}
+  td.rank{width:22px}
+  .tap{display:none}
+  .callout{flex-direction:column;align-items:flex-start;gap:8px}
+  .bars{height:100px;gap:2px}
+  .axis{font-size:9px;gap:2px}
+  .emojis{gap:8px}.emojis div{width:calc(25% - 6px);font-size:26px}
+  nav{top:6px;margin-bottom:18px;max-width:100%;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start}
+  nav a{padding:6px 11px;font-size:13px;white-space:nowrap}
+  dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:16px 12px}
+  .dlg-title{font-size:26px}
+  .cal h3.yr{font-size:19px}
+  .months12{grid-template-columns:1fr;gap:20px}
+  .mgrid{gap:4px}
+  .mgrid i{font-size:15px;padding:7px 0 5px}.mgrid i small{font-size:10px}
+  .shares{flex-wrap:wrap}
+  .legend{font-size:12px;gap:10px}
+}
+body[data-theme="iris"]{--bg:#f2effa;--green:#6543b9;--sent:#6543b9;--recv:#cfc2ff;--accent:#ec7146;--line:#dfd8ed}
+body[data-theme="sea"]{--bg:#e9f4fa;--green:#006c86;--sent:#006c86;--recv:#93dce4;--accent:#de6039;--line:#cddfe8}
+.controls,.picks{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+#tools{max-width:920px;margin:0 auto 24px}
+button,select,summary{cursor:pointer;font:inherit}
+button:not(.x),select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-weight:600;max-width:100%}
+button.primary{background:var(--green);color:white;border:none;padding:13px 22px}
+button:hover{filter:brightness(.94)}
+.mosaic{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:14px 0}
+.mosaic>*{padding:15px;background:var(--bg);border-radius:14px;text-align:left;font-size:14px;color:var(--mute)}
+.mosaic strong{display:block;font-size:21px;color:var(--ink)}
+.mosaic small{font-size:14px;color:var(--green)}
+section,dialog,header{overflow-wrap:anywhere}
+section{overflow-x:auto}
+details,h3{margin-top:18px}
+details{padding:12px 0;border-top:1px solid var(--line)}
+summary{font-weight:bold}
+.chip{display:inline-block;background:var(--bg);border-radius:20px;padding:6px 12px;margin:5px 4px 5px 0}
+.scroll{max-height:240px;overflow:auto}
+.picks select{min-width:0;flex:1;border-bottom:4px solid var(--green)}
+.picks select:nth-child(2){border-color:var(--accent)}
+.picks select:nth-child(3){border-color:#9660da}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+#graph svg{width:100%;display:block}
+#race{position:relative}
+#race button{position:absolute;top:0;left:0;display:flex;justify-content:space-between;width:100%;height:35px;background:none;border:none;padding:4px 10px}
+#race i{position:absolute;inset:0;width:0;background:var(--recv);border-radius:7px}
+#race span,#race b{position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#race b{flex-shrink:0}
+.dawn{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}
+.dawn button{padding:0;width:23px;height:23px;background:var(--green);border:none;border-radius:4px}
+#story{background:#090912;width:100vw;height:100dvh;max-width:none;max-height:none;padding:8px;border-radius:0}
+#story[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#story .controls{margin:6px 0;justify-content:center}
+#poster{min-height:0;max-width:100%;object-fit:contain;touch-action:pan-y}
+meter{width:45%;accent-color:var(--green)}
+@media(prefers-reduced-motion:no-preference){
+#race button,#race i{transition:transform .65s,width .65s}
+.bars>div,.split i,#graph svg{animation:grow .55s ease-out;transform-origin:bottom}
+@keyframes grow{from{transform:scaleY(.05)}}
+}
+</style>
+</head>
+<body>
+<nav id="tabs"></nav>
+<div class="controls" id="tools">
+<button class="primary" id="watch" onclick="story()">▶ Play Wrapped</button>
+<select aria-label="Colour theme" onchange="document.body.dataset.theme=this.value"><option value="">Mint</option><option value="iris">Iris</option><option value="sea">Atlantic</option></select>
+<label><input id="privacy" type="checkbox" onchange="show()"> Hide names</label>
+<small>Hides names on screen and in images. The HTML still contains names.</small></div>
+<dialog id="story"><canvas width="1080" height="1920" id="poster" aria-label="Wrapped story"></canvas>
+<div class="controls"><button class="step" onclick="paint(-1)">←</button><button onclick="savePoster()">Save PNG</button><button class="step" onclick="paint(1)">→</button><button onclick="el('story').close()">Close</button></div></dialog>
+<main id="r"></main>
+<div id="toast"></div>
+<dialog id="dlg"><button class="x" onclick="this.closest('dialog').close()" aria-label="Close">✕</button><div id="dlgbody"></div></dialog>
+<script>
+const ALL = /*DATA*/null;
+const n = x => Math.round(x).toLocaleString('en-US');
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const day = (s,o={weekday:'long',day:'numeric',month:'long'}) => new Date(s+'T12:00').toLocaleDateString('en-GB',o);
+const hh = h => String(h).padStart(2,'0')+':00';
+const argmax = a => a.indexOf(Math.max(...a));
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// One year of squares for one person. max: their busiest day, so shades match across years.
+function heat(p, year, last, title){
+  const start = new Date(year,0,1), end = new Date(last+'T12:00'), first = new Date(p.since+'T00:00');
+  const max = Math.max(...Object.values(p.daily));
+  let cells = '<i></i>'.repeat((start.getDay()+6)%7);
+  for(let d = new Date(start); d.getFullYear()===year; d.setDate(d.getDate()+1)){
+    const iso = `${year}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const c = p.daily[iso] || 0, label = d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+    if(d > end || d < first) { cells += '<i></i>'; continue; }  // before you first texted: not silence
+    const lvl = c ? 'l'+Math.min(4, Math.ceil(c/max*4)) : 'n';
+    cells += `<i class="${lvl}" title="${label}: ${c ? n(c)+' messages' : 'nothing'}"></i>`;
+  }
+  return `<div class="cal"><h3>${title}</h3>
+    <div class="months">${MONTHS.map(m=>`<span>${m}</span>`).join('')}</div><div class="heat">${cells}</div></div>`;
+}
+
+// Month-by-month calendars for one person and one year.
+function monthCals(p, year, last){
+  const end = new Date(last+'T12:00'), first = new Date(p.since+'T00:00');
+  const max = Math.max(...Object.values(p.daily));
+  const pad = x => String(x).padStart(2,'0');
+  let html = '';
+  for(const m of liveMonths(p, year, last)){
+    const days = new Date(year, m+1, 0).getDate(), lead = (new Date(year, m, 1).getDay()+6)%7;
+    let cells = '<b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b>' + '<i></i>'.repeat(lead), talked = 0, msgs = 0;
+    for(let d = 1; d <= days; d++){
+      const date = new Date(year, m, d, 12), c = p.daily[`${year}-${pad(m+1)}-${pad(d)}`] || 0;
+      if(date > end || date < first){ cells += `<i class="na">${d}</i>`; continue; }
+      talked += !!c; msgs += c;
+      const lvl = c ? 'l'+Math.min(4, Math.ceil(c/max*4)) : 'n';
+      cells += `<i class="${lvl}" title="${date.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}: ${c ? n(c)+' messages' : 'no messages'}${p.my_daily && c ? ` (${n(p.my_daily[`${year}-${pad(m+1)}-${pad(d)}`] || 0)} yours)` : ''}">${d}<small>${c ? n(c) : '–'}</small></i>`;
+    }
+    html += `<div class="mon"><h4>${['January','February','March','April','May','June','July','August','September','October','November','December'][m]}<small>${msgs ? `${talked} days · ${n(msgs)}` : ''}</small></h4><div class="mgrid">${cells}</div></div>`;
+  }
+  return `<div class="months12">${html}</div>`;
+}
+
+// The same year of month calendars, drawn as a PNG to send to someone.
+// Months of a year that overlap the time we have messages for (skip empty lead-in / future months).
+const liveMonths = (p, year, last) => {
+  const first = new Date(p.since+'T00:00'), end = new Date(last+'T12:00');
+  return [...Array(12).keys()].filter(m => new Date(year, m+1, 0, 23) >= first && new Date(year, m, 1) <= end);
+};
+
+function calImage(p, year, last, sub){
+  const W = 1200, M = 48, gap = 24, cols = 4, mw = (W - 2*M - (cols-1)*gap) / cols, cw = mw / 7, ch = 38;
+  const months = liveMonths(p, year, last), rows = Math.ceil(months.length / cols);
+  const mh = 34 + 22 + 6*ch, H = M + 120 + rows*(mh + gap) + 40;
+  const c = document.createElement('canvas'); c.width = W*2; c.height = H*2;
+  const g = c.getContext('2d'); g.scale(2,2);
+  const font = (w, px) => g.font = `${w} ${px}px Inter, "Segoe UI", system-ui, sans-serif`;
+  const COL = {n:'#f3c7c4', l1:'#cdebd8', l2:'#8fd3a9', l3:'#45b475', l4:'#147a41'};
+  g.fillStyle = '#f6f3ec'; g.fillRect(0,0,W,H);
+  g.fillStyle = '#1c1b19'; font(800, 44); g.fillText(`${p.name} · ${year}`, M, M+40, W-2*M);
+  g.fillStyle = '#6f6a61'; font(500, 22); g.fillText(sub, M, M+80);
+  const end = new Date(last+'T12:00'), first = new Date(p.since+'T00:00'), max = Math.max(...Object.values(p.daily));
+  const pad = x => String(x).padStart(2,'0');
+  months.forEach((m, slot) => {
+    const x0 = M + (slot%cols)*(mw+gap), y0 = M + 120 + Math.floor(slot/cols)*(mh+gap);
+    const days = new Date(year, m+1, 0).getDate(), lead = (new Date(year, m, 1).getDay()+6)%7;
+    let total = 0;
+    for(let d = 1; d <= days; d++) total += p.daily[`${year}-${pad(m+1)}-${pad(d)}`] || 0;
+    g.fillStyle = '#1c1b19'; font(800, 18); g.fillText(MONTHS_FULL[m], x0, y0+20);
+    g.fillStyle = '#6f6a61'; font(500, 13); g.textAlign = 'right'; g.fillText(total ? n(total)+' msgs' : '', x0+mw, y0+20); g.textAlign = 'center';
+    font(600, 11); 'MTWTFSS'.split('').forEach((l,i) => g.fillText(l, x0 + cw*i + cw/2, y0+46));
+    for(let d = 1; d <= days; d++){
+      const k = lead + d - 1, x = x0 + (k%7)*cw, y = y0 + 54 + Math.floor(k/7)*ch;
+      const date = new Date(year, m, d, 12), cnt = p.daily[`${year}-${pad(m+1)}-${pad(d)}`] || 0;
+      const out = date > end || date < first, lvl = cnt ? 'l'+Math.min(4, Math.ceil(cnt/max*4)) : 'n';
+      if(!out){ g.fillStyle = COL[lvl]; g.beginPath(); g.roundRect(x+1.5, y+1.5, cw-3, ch-3, 6); g.fill(); }
+      g.fillStyle = out ? '#c9c3b6' : lvl==='l3'||lvl==='l4' ? '#fff' : lvl==='n' ? '#8a3b36' : '#1c1b19';
+      font(700, 13); g.fillText(d, x+cw/2, y + (out ? 23 : 18));
+      if(!out){ font(600, 10); g.fillText(cnt ? n(cnt) : '–', x+cw/2, y+31); }
+    }
+    g.textAlign = 'left';
+  });
+  const ly = H - 34; font(500, 14); let lx = M;
+  [['n','no messages'],['l1',''],['l2',''],['l3',''],['l4','a few → a lot']].forEach(([k,t]) => {
+    g.fillStyle = COL[k]; g.beginPath(); g.roundRect(lx, ly-12, 16, 16, 4); g.fill(); lx += 22;
+    if(t){ g.fillStyle = '#6f6a61'; g.fillText(t, lx, ly+1); lx += g.measureText(t).width + 20; }
+  });
+  g.fillStyle = '#6f6a61'; g.textAlign = 'right'; g.fillText('WhatsApp report', W-M, ly+1);
+  return c;
+}
+
+const item = (D, kind, i) => (kind === 'g' ? D.groups : D.people)[i];
+const calendarEnd = (D,x) => [D.last,Object.keys(x.daily).sort().pop()].sort().pop();
+const fileName = (x, y) => `${x.name.replace(/[^\p{L}\p{N} ]/gu,'').trim() || 'calendar'} ${y}.png`;
+// Phones can hand the picture straight to WhatsApp through the share sheet.
+const canShareFiles = !!navigator.canShare?.({files: [new File([''], 'x.png', {type: 'image/png'})]});
+
+async function shareCal(btn, mode){
+  const D = active, x = item(D, btn.dataset.kind, +btn.dataset.i), y = +btn.dataset.y;
+  const blob = await new Promise(r => calImage(x, y, calendarEnd(D,x), btn.dataset.sub).toBlob(r, 'image/png'));
+  const label = btn.textContent, done = t => { btn.textContent = t; setTimeout(() => btn.textContent = label, 2000); };
+  try {
+    if(mode === 'share') return await navigator.share({files: [new File([blob], fileName(x, y), {type: 'image/png'})]});
+    if(mode === 'copy'){ await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]); return done('Copied ✓'); }
+  } catch(e) {
+    if(e.name === 'AbortError') return;  // closed the share sheet
+    mode = 'download';
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(x, y); a.click();
+  done(btn.textContent === 'Download' ? 'Downloaded ✓' : "Couldn't copy, downloaded");
+}
+
+const LEGEND = `<div class="legend"><span><i style="background:var(--no)"></i>no messages</span><span><i style="background:#cdebd8"></i><i style="background:#8fd3a9"></i><i style="background:#45b475"></i><i style="background:#147a41"></i>a few → a lot</span><span>grey = before your first message, or not yet</span><span>Tap or hover a day for the count.</span></div>`;
+
+function openItem(D, kind, i){
+  const x = item(D, kind, i), group = kind === 'g', firstYear = +x.since.slice(0,4), lastYear = +Object.keys(x.daily).sort().pop().slice(0,4);
+  const years = D.year ? [D.year] : Array.from({length: lastYear-firstYear+1}, (_,k) => lastYear-k);
+  const cals = years.filter(y=>y in D.years || Object.keys(x.daily).some(d=>d.startsWith(y))).map(y => {
+    const inYear = Object.keys(x.daily).filter(k => k.startsWith(y)), msgs = inYear.reduce((a,k)=>a+x.daily[k],0);
+    const sub = `${inYear.length} days ${group ? 'active' : 'talked'} · ${n(msgs)} messages`;
+    const btn = (mode, text) => `<button class="share" data-kind="${kind}" data-i="${i}" data-y="${y}" data-sub="${sub}" onclick="shareCal(this,'${mode}')">${text}</button>`;
+    return `<div class="cal"><h3 class="yr">${y} <small>${sub}</small></h3>
+      <div class="shares">${canShareFiles ? btn('share','Share') : ''}${btn('copy','Copy image')}${btn('download','Download')}</div>${monthCals(x, y, calendarEnd(D,x))}</div>`;
+  }).join('');
+  const since = day(x.since,{day:'numeric',month:'long',year:'numeric'});
+  const start = group ? 0 : pct(x.i_start, x.i_start + x.they_start);
+  const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
+  document.getElementById('dlgbody').innerHTML = `
+    <div class="kicker">${group ? 'Group' : 'Person'} · #${i+1} ${D.year ? 'in '+D.year : 'in selected years'}</div>
+    <h1 class="dlg-title">${esc(x.name)}</h1>
+    <p class="quip">${group
+      ? `First message ${D.year ? 'this year' : 'in your history'}: ${since}. ${x.sent ? `${pct(x.sent, x.total) || '<1'}% of it was you, which puts you #${x.rank} of ${n(x.members)} people who posted.` : "You haven't said a word in here."}`
+      : `Talking since ${since}${D.year ? ' (this year)' : ''}. You start ${start}% of your conversations${start>60?', so you do most of the chasing':start<40?', so they do most of the chasing':''}.`}</p>
+    <div class="tiles">${group
+      ? tile(n(x.total),'messages') + tile(n(x.sent),'yours') + tile(x.rank ? '#'+x.rank : '–','your rank') + tile(n(x.members),'people posted') + tile(n(x.days),'days active') + tile(n(x.streak),'day best streak')
+      : tile(n(x.total),'messages') + tile(n(x.sent),'sent by you') + tile(n(x.received),'received') + tile(n(x.days),'days talked') + tile(n(x.streak),'day best streak') + tile(minutes(x.reply),'your typical reply')}
+    </div>
+    ${detail(x,group,i)}
+    ${cals}${LEGEND}`;
+  const dlg = document.getElementById('dlg'); dlg.showModal(); dlg.scrollTop = 0;
+}
+
+function render(key){
+const D = active = view(ALL[key]);
+el('watch').hidden=false;
+if(!D.people.length){
+  el('r').innerHTML='<h1>Group chats</h1>'+D.groups.map((g,i)=>`<button data-g="${i}">${esc(g.name)} · ${n(g.total)}</button>`).join('')+comparisons();
+  return;
+}
+const range = o => day(D.first,o) + ' to ' + day(D.last,o);
+const full = {day:'numeric',month:'long',year:'numeric'};
+const total = D.sent + D.received, P = D.people, lead = P[0];
+const hour = argmax(D.hours), wd = argmax(D.weekdays), mo = argmax(D.months);
+const quiet = argmax(D.hours.map(v => -v));
+const night = D.hours.slice(0,5).reduce((a,b)=>a+b,0);
+const top2 = P[0].total + (P[1]?.total||0);
+
+const bars = (a, labels) => `<div class="bars">${a.map(v=>`<div class="${v===Math.max(...a)?'top':''}" style="height:${v/Math.max(...a)*100}%" title="${n(v)} messages"></div>`).join('')}</div>
+  <div class="axis">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`;
+
+const talker = D.sent > D.received ? 'You send a bit more than you get. Main character energy.' : 'You get a bit more than you send. People just like talking to you.';
+const nightLine = hour >= 22 || hour < 3 ? `Your peak is ${hh(hour)}. Sleep is a suggestion, apparently.` : `Your peak is ${hh(hour)}.`;
+const G = D.groups || [];
+const loudest = G.reduce((a,b) => b.sent/b.total > a.sent/a.total ? b : a, G[0] || {});
+const verdict = g => !g.sent ? 'pure lurker' : g.sent <= 10 ? 'ghost 👻' : g.rank <= 3 ? 'top yapper' : g.rank <= 10 ? 'regular' : 'mostly lurking';
+const starter = p =>pct(p.i_start, p.i_start + p.they_start);
+
+document.getElementById('r').innerHTML = `
+<header>
+  <div class="kicker">WhatsApp report · ${D.year ?? 'selected years'}</div>
+  <h1>${D.me ? esc(D.me)+', you' : 'You'} sent ${n(D.sent)} messages ${D.year ? 'in ' + D.year : 'since ' + day(D.first,{month:'long',year:'numeric'})}.</h1>
+  <p class="lede">From ${D.year ? range({day:'numeric',month:'long'}) : range(full)} you texted ${D.people_count} people one-to-one and traded ${n(total)} messages. Here's where all those thumbs went. Tap any person or group to see their calendar.</p>
+</header>
+
+<section>
+  <h2>The headline numbers</h2>
+  <p class="quip">That's about ${n(total/D.active_days)} messages a day, on ${n(D.active_days)} days. Your longest run without a single quiet day: ${n(D.streak)} days.</p>
+  <div class="tiles">
+    <div class="tile"><b>${n(total)}</b><span>messages in total</span></div>
+    <div class="tile"><b>${n(D.sent)}</b><span>sent by you</span></div>
+    <div class="tile"><b>${n(D.received)}</b><span>received</span></div>
+    <div class="tile"><b>${D.people_count}</b><span>people you texted</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Your top people</h2>
+  <select aria-label="Open friendship" onchange="if(this.value!=='')openItem(active,'p',+this.value);this.value=''"><option value="">Explore all ${P.length} chats</option>${P.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('')}</select>
+  <p class="quip">${P[1]?esc(P[0].name)+' and '+esc(P[1].name)+' make up':esc(P[0].name)+' accounts for'} ${pct(top2,total)}% of ${D.year ? 'your year' : 'everything'}.</p>
+  <table>
+    <tr><th>#</th><th>Person</th><th>Messages</th><th class="hide-sm">You start</th><th class="hide-sm">Best streak</th></tr>
+    ${P.slice(0,10).map((p,i)=>`<tr class="click" data-p="${i}"><td class="rank">${i+1}</td>
+      <td class="who">${esc(p.name)}<span class="tap">calendar →</span><div class="split" title="${n(p.sent)} sent · ${n(p.received)} received"><i style="width:${pct(p.sent,p.total)*p.total/lead.total}%"></i><i style="width:${pct(p.received,p.total)*p.total/lead.total}%"></i></div></td>
+      <td>${n(p.total)}</td><td class="hide-sm">${starter(p)}%</td><td class="hide-sm">${p.streak} days</td></tr>`).join('')}
+  </table>
+  <div class="legend"><span><i style="background:var(--sent)"></i>sent by you</span><span><i style="background:var(--recv)"></i>received</span><span>"You start" means who sends the first message after 6+ quiet hours.</span></div>
+</section>
+
+${awards(P)}
+${evolution(D)}
+${comparisons()}
+${G.length ? `<section>
+  <h2>Your top groups</h2>
+  <p class="quip">${esc(G[0].name)} was the loudest group, with ${n(G[0].total)} messages. ${loudest.sent ? `You did your real talking in ${esc(loudest.name)}: ${pct(loudest.sent, loudest.total)}% of it was you.` : ''}</p>
+  <table>
+    <tr><th>#</th><th>Group</th><th>Messages</th><th>Yours</th><th class="hide-sm">Your rank</th><th>Verdict</th></tr>
+    ${G.map((g,i)=>`<tr class="click" data-g="${i}"><td class="rank">${i+1}</td><td class="who">${esc(g.name)}<span class="tap">calendar →</span><div class="split" title="${n(g.sent)} of ${n(g.total)} were yours"><i style="width:${g.sent/G[0].total*100}%"></i><i style="width:${(g.total-g.sent)/G[0].total*100}%"></i></div></td>
+      <td>${n(g.total)}</td><td>${n(g.sent)}</td><td class="hide-sm">${g.rank ? `#${g.rank} of ${n(g.members)}` : '–'}</td><td>${verdict(g)}</td></tr>`).join('')}
+  </table>
+  <div class="legend"><span><i style="background:var(--sent)"></i>your messages</span><span><i style="background:var(--recv)"></i>everyone else</span><span>Rank is among everyone who posted at least once ${D.year ? 'in ' + D.year : 'in this backup'}.</span></div>
+</section>` : ''}
+
+<section>
+  <h2>Sent vs received</h2>
+  <p class="quip">${talker}</p>
+  <div class="split" style="height:26px;border-radius:10px"><i style="width:${pct(D.sent,total)}%"></i><i style="width:${100-pct(D.sent,total)}%"></i></div>
+  <div class="legend"><span><i style="background:var(--sent)"></i>${n(D.sent)} sent (${pct(D.sent,total)}%)</span><span><i style="background:var(--recv)"></i>${n(D.received)} received (${100-pct(D.sent,total)}%)</span></div>
+  <table style="margin-top:18px">
+    <tr><th>#</th><th>Person</th><th>Sent</th><th>Received</th><th>Verdict</th></tr>
+    ${P.slice(0,6).map((p,i)=>{ const r = p.sent/p.received; return `<tr class="click" data-p="${i}"><td class="rank">${i+1}</td><td class="who">${esc(p.name)}</td><td>${n(p.sent)}</td><td>${n(p.received)}</td>
+      <td>${r>1.1?'you yap more':r<.9?'they yap more':'dead even'}</td></tr>`}).join('')}
+  </table>
+</section>
+
+<section>
+  <h2>When you text</h2>
+  <div class="callout"><b>${n(D.best_day_n)}</b><div><strong>Busiest day: ${day(D.best_day, D.year ? undefined : {weekday:'long',...full})}</strong><br><span style="color:var(--mute)">That's a message every ${Math.round(1440/D.best_day_n*60)} seconds, if you'd spread it over 24 hours. Something happened that day.</span></div></div>
+  <h3>Hour of day <small style="color:var(--mute);font-weight:500">· ${nightLine}</small></h3>
+  ${bars(D.hours, D.hours.map((_,h)=>h%3?'':String(h).padStart(2,'0')))}
+  <p class="quip" style="margin:10px 0 0">Quietest hour: ${hh(quiet)}, with just ${n(D.hours[quiet])} messages all year. Between midnight and 5am you still managed ${n(night)}.</p>
+  <div class="grid2">
+    <div><h3>Day of week · ${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][wd]} wins</h3>${bars(D.weekdays, DAYS)}</div>
+    ${D.year ? `<div><h3>Month · ${['January','February','March','April','May','June','July','August','September','October','November','December'][mo]} wins</h3>${bars(D.months, MONTHS.map(m=>m[0]))}</div>`
+      : `<div><h3>Year · ${Object.keys(D.years)[argmax(Object.values(D.years))]} wins</h3>${bars(Object.values(D.years), Object.keys(D.years))}</div>`}
+  </div>
+</section>
+
+<section>
+  <h2>Your top emojis <small>${n(D.emoji_total)} sent</small></h2>
+  <p class="quip">${D.emoji[0] ? `${D.emoji[0][0]} is ${pct(D.emoji[0][1], D.emoji_total)}% of every emoji you sent. You are a simple person.` : 'You barely use emojis. Respect.'}</p>
+  <div class="emojis">${D.emoji.map(([e,c])=>`<div>${e}<small>${n(c)}</small></div>`).join('')}</div>
+  <h3 style="margin-top:22px">What people send you most</h3>
+  <div class="emojis">${D.their_emoji.map(([e,c])=>`<div>${e}<small>${n(c)}</small></div>`).join('')}</div>
+</section>
+
+${D.year ? `<section>
+  <h2>Day by day</h2>
+  <p class="quip">One square per day. Green means you talked (darker means more), pink means silence.</p>
+  ${P.slice(0,8).map((p,i)=>`<div class="click" data-p="${i}">${heat(p, D.year, D.last, `${esc(p.name)} <small>${p.days} days talked · ${p.streak}-day best streak</small>`)}</div>`).join('')}
+  ${LEGEND}
+</section>` : ''}
+
+${extras(D)}
+<section>
+  <h2>Odds and ends</h2>
+  <div class="facts" style="margin-top:16px">
+    <div class="fact"><b>${n(D.laughs)}</b>messages where you laughed (hhhh, haha, lol). ${pct(D.laughs,D.sent)}% of everything you sent.</div>
+    <div class="fact"><b>${n(D.media)}</b>photos, videos, voice notes, stickers and files you sent.</div>
+    <div class="fact"><b>${lead.streak} days</b>your longest streak with ${esc(lead.name)}. ${P.reduce((a,b)=>b.streak>a.streak?b:a).name===lead.name?'':`The record goes to ${esc(P.reduce((a,b)=>b.streak>a.streak?b:a).name)}: ${P.reduce((a,b)=>b.streak>a.streak?b:a).streak} days.`}</div>
+    <div class="fact"><b>${esc(P.reduce((a,b)=>starter(b)>starter(a)?b:a).name)}</b>is who you chase the most: you start ${starter(P.reduce((a,b)=>starter(b)>starter(a)?b:a))}% of your conversations.</div>
+  </div>
+</section>
+
+<footer>Built from a WhatsApp backup, on the owner's own computer. People rankings count one-to-one chats; groups have their own section. Calls and system notices aren't counted. No message text is stored in this page.</footer>`;
+}
+
+/*WRAPPED*/
+const keys = Object.keys(ALL);
+let current;
+function show(){
+  const key = keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : keys[keys.length-2] ?? keys[0];
+  document.getElementById('tabs').innerHTML = keys.map(k => `<a href="#${k}" class="${k===key?'on':''}">${k==='all'?'Selected years':k}</a>`).join('');
+  current = key;
+  clearInterval(raceTimer);raceTimer=null;
+  el('dlg').close();el('story').close();el('dlgbody').replaceChildren();
+  render(key);mount(active);
+  document.getElementById('r').onclick = e => { const el = e.target.closest('[data-p],[data-g]'); if(el) openItem(active, el.dataset.g ? 'g' : 'p', +(el.dataset.g ?? el.dataset.p)); };
+}
+document.getElementById('dlg').addEventListener('click', e => { if(e.target.id === 'dlg') e.target.close(); });  // click outside closes
+// Tap a day (phones have no hover) to see its date and count.
+let toastTimer;
+document.addEventListener('click', e => {
+  const cell = e.target.closest('.mgrid i[title], .heat i[title]');
+  if(!cell) return;
+  const t = document.getElementById('toast'); t.textContent = cell.title; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2500);
+});
+addEventListener('hashchange', () => { show(); scrollTo(0,0); });
+show();
+</script>
+</body>
+</html>

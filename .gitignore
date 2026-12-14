@@ -1,0 +1,5 @@
+data/
+report.html
+platform-tools/
+.venv/
+__pycache__/

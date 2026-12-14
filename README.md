@@ -1,0 +1,112 @@
+# WhatsApp report
+
+Turns your WhatsApp history into a fun, private report: your top people and groups,
+sent vs received, your busiest days and hours, your top emojis, and a day-by-day
+calendar for everyone, which you can copy as an image to send. It shows every year in
+your backup, or only the years you pick, and it works on your phone too.
+
+**Everything stays on your computer.** Nothing is uploaded anywhere, and the report
+contains counts, not your messages.
+
+Works with **Android** WhatsApp (and WhatsApp Business). Not iPhone.
+
+## The easy way: with Claude Code
+
+Open this folder in Claude Code, plug your phone in, and say:
+
+> Make my WhatsApp report.
+
+Claude follows the steps in `CLAUDE.md` and tells you what to do on your phone. You'll
+type your 64-digit key yourself, in your own terminal, so Claude never sees it.
+
+## Doing it yourself
+
+### 1. Install what you need
+- **Python 3.9+**: <https://www.python.org/downloads/>
+- **The decryption tool**: `pip install wa-crypt-tools`
+- **adb** (to talk to your phone): download *SDK Platform-Tools* from
+  <https://developer.android.com/tools/releases/platform-tools> and unzip it into this
+  folder, so you have `platform-tools/adb` (or `adb.exe` on Windows).
+
+### 2. Make a backup you can unlock (on your phone)
+WhatsApp → **Settings → Chats → Chat backup → End-to-end encrypted backup** → turn on →
+**Use 64-digit encryption key instead**. Save the key somewhere safe, because without it
+your backup can never be restored. Then tap **Back up**.
+
+You don't have to wait for the upload to finish: the message file is saved on the phone
+first. If you're asked, you can untick "Include videos" to make it quicker.
+
+### 3. Turn on USB debugging (on your phone)
+Settings → About phone → Software information → tap **Build number** 7 times. Then
+Settings → **Developer options** → turn on **USB debugging**. Plug the phone in and tap
+**Allow** (tick "Always allow from this computer").
+
+### 4. Run it
+```
+python report.py
+```
+It copies your backup off the phone, asks for your key, saves your contacts (for names),
+asks which years you want, and writes `report.html`. Open that in your browser.
+
+Useful options:
+```
+python report.py --years 2024 2025   # just these years
+python report.py --name Sam          # your name in the title
+python report.py --to-phone          # also copy the report to your phone's Downloads
+python report.py --refresh           # start over with a fresh backup
+```
+
+## On your phone
+With `--to-phone`, the report lands in **Downloads → WhatsApp report.html**. Open it with
+Chrome. Tap any person or group to see their calendar, and use **Share** to send the
+calendar picture to WhatsApp.
+
+## Privacy
+- `data/msgstore.db` is your **whole WhatsApp history, unlocked**, and
+  `data/contacts.json` is your address book. Don't share the `data/` folder. Delete it
+  when you're done.
+- `report.html` contains names and message counts, so only share it with people you'd
+  show that to.
+- To give this tool to someone else, share the folder **without** `data/` and `report.html`.
+
+## Notes
+- People rankings count one-to-one chats. Groups have their own section.
+- Calls and system notices ("X joined") aren't counted.
+- Times use your phone's time zone (saved when the phone is plugged in), otherwise this computer's.
+- If a contact shows as a number, they aren't saved in your phone's contacts.
+
+## Exploring Wrapped
+
+Open [demo.html](demo.html) for a fully local example with fictional chats. Choose
+**Play Wrapped**, swipe or use the arrow keys, then choose **Save PNG** for a
+1080 × 1920 image. Open a person for a friendship card, or a group for its
+monthly activity, leading posters, conversation starters and sticker counts.
+Use **Explore all chats** to find someone outside the top ten.
+
+Select multiple years in one run for year-over-year totals. In the friendship
+timeline, choose up to three people to compare, then play the monthly rankings.
+Rise and drop compare equal numbers of months at the beginning and end of the
+period. An odd middle month is omitted. Missing history, skipped years and
+partial months can distort changes, gaps and streaks. First contact means the
+earliest direct message in this backup.
+
+**Hide names** applies to the display and newly exported images. Aliases follow
+rank within each view. The HTML still embeds real names, daily counts for all
+direct chats, group statistics and some member names. Keep it private.
+
+### How to read the estimates
+
+- Headline statistics, silence, awards and personality use direct messages.
+  Reply times measure sender changes within six hours. The longest conversation
+  counts consecutive messages in one chat with gaps of at most 30 minutes.
+  Gaps measure recorded messages and cannot establish when the app was open.
+- Audio totals include voice notes and other audio with available durations.
+  Group summaries cover the eight busiest groups. Quiet members are shown only
+  with a supported roster and may have joined later.
+- Word counts and language estimates use sent text. A small fixed dictionary,
+  script and spelling rules estimate Darija, Arabic, French and English.
+  Only built-in words can appear in the favourites. Personality labels are
+  playful guesses. The Ramadan chart uses the browser's Islamic civil calendar
+  and a fixed 03:00–06:00 window for suhoor.
+- Keep insights.py and wrapped.js alongside report.py, backup.py and template.html.
+  The generated HTML runs offline. Run `python3 -m unittest` for synthetic tests.
