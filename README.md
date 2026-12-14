@@ -22,14 +22,25 @@ ChatRewind supports **WhatsApp and WhatsApp Business on Android**. It processes
 your backup locally and generates an offline HTML report. The report contains
 names and statistics, so review any images you share and keep the HTML private.
 
-### With Claude Code
+### With an AI coding assistant
 
-Open this folder in Claude Code, plug your phone in, and say:
+1. Clone or download this repository and open the folder containing `report.py`
+   in your preferred assistant, such as Codex, Claude Code, Cursor, or GitHub Copilot.
+2. Connect your Android phone to your computer by USB. Start a local session
+   so the assistant can run commands on the computer connected to your phone.
+3. Paste this prompt. If your assistant cannot read project files, attach
+   [AGENTS.md](AGENTS.md) and run the suggested commands yourself.
 
-> Make my WhatsApp report.
+   > Read AGENTS.md and help me make my WhatsApp report. Check the tools,
+   > guide me through the phone settings, and pause while I decrypt the backup
+   > in my own terminal. Ask which years to include before building the report.
 
-Claude follows the steps in `CLAUDE.md` and tells you what to do on your phone. You'll
-type your 64-digit key yourself, in your own terminal, so Claude never sees it.
+4. When prompted, run the decryption command in a separate terminal outside
+   the assistant. Enter your 64-digit key there and tell the assistant when
+   decryption finishes. **Never paste the key into chat or upload your backup,
+   contacts, or generated report.**
+
+Prefer to work without an assistant? Follow the [manual setup](#manual-setup).
 
 ## Manual setup
 
